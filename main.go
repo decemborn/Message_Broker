@@ -2,10 +2,10 @@ package main
 
 type Message struct {
 	Topic   string
-	Payload interface{}
+	Payload any
 }
 
 type Subscriber struct {
-	Channel     chan interface{}
+	Channel     chan any
 	Unsubscribe chan bool
 }

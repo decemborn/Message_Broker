@@ -26,6 +26,8 @@ func NewBroker() *Broker {
 	}
 }
 
+//Subscribing to Topics
+
 func (b *Broker) Subscribe(topic string) *Subscriber {
 	b.mutex.Lock()
 	defer b.mutex.Unlock()
@@ -38,4 +40,22 @@ func (b *Broker) Subscribe(topic string) *Subscriber {
 	b.subscribers[topic] = append(b.subscribers[topic], subscriber)
 
 	return subscriber
+}
+
+//Unsubscribing subscriber from topic
+
+func (b *Broker) Unsubscribe(topic string, subscriber *Subscriber) {
+	b.mutex.Lock()
+	defer b.mutex.Unlock()
+
+	if subscribers, found := b.subscribers[topic]; found {
+		for i, sub := range subscribers {
+			if sub == subscriber {
+				close(sub.Channel)
+				b.subscribers[topic] = append(subscribers[:i], subscribers[i+1:]...)
+				return
+			}
+		}
+	}
+
 }

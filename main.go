@@ -79,3 +79,36 @@ func (b *Broker) Publish(topic string, payload any) {
 		}
 	}
 }
+
+func main() {
+	broker := NewBroker()
+
+	subscriber := broker.Subscribe("example_topic")
+
+	go func() {
+		for {
+			select {
+			case msg, ok := <-subscriber.Channel:
+				if !ok {
+					fmt.Print("Subscriber Channel Closed")
+					return
+				}
+				fmt.Printf("Recieved: %v\n", msg)
+			case <-subscriber.Unsubscribe:
+				fmt.Print("Unsubscribed")
+				return
+			}
+
+		}
+	}()
+
+	broker.Publish("example_topic", "Hello, World!")
+	broker.Publish("example_topic", "This is a test message.")
+
+	time.Sleep(2 * time.Second)
+	broker.Unsubscribe("example_topic", subscriber)
+
+	broker.Publish("example_topic", "This message won't be received.")
+
+	time.Sleep(time.Second)
+}

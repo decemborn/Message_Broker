@@ -1,6 +1,10 @@
 package main
 
-import "sync"
+import (
+	"fmt"
+	"sync"
+	"time"
+)
 
 // Defining Message and Subscriber Structures
 type Message struct {
@@ -57,5 +61,21 @@ func (b *Broker) Unsubscribe(topic string, subscriber *Subscriber) {
 			}
 		}
 	}
+}
 
+// Publishing Messages
+func (b *Broker) Publish(topic string, payload any) {
+	b.mutex.Lock()
+	defer b.mutex.Unlock()
+
+	if subscribers, found := b.subscribers[topic]; found {
+		for _, sub := range subscribers {
+			select {
+			case sub.Channel <- payload:
+			case <-time.After(time.Second):
+				fmt.Printf("Subscriber slow. Unsubscribing from topic: %s\n", topic)
+				b.Unsubscribe(topic, sub)
+			}
+		}
+	}
 }
